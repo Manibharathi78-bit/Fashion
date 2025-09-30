@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Fashion Recommendation</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1> Fashion Recommendation</h1>
+
+    <div class="main-content">
+        <!-- Form Section -->
+        <div class="form-section">
+            <label>Skin Tone:</label>
+            <select id="skin_tone">
+                {% for opt in options['skin_tone'] %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Skin Type:</label>
+            <select id="skin_type">
+                {% for opt in options['skin_type'] %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Body Temperature (°C):</label>
+            <input type="number" id="body_temperature_C" step="0.1" value="36.5">
+
+            <label>Fabric Name:</label>
+            <select id="fabric_name">
+                {% for opt in options['fabric_name'] %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Fabric Texture:</label>
+            <select id="fabric_texture">
+                {% for opt in options['fabric_texture'] %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Breathability Score:</label>
+            <input type="number" id="breathability_score" step="0.1" value="5">
+
+            <label>Heat Retention Score:</label>
+            <input type="number" id="heat_retention_score" step="0.1" value="5">
+
+            <label>Skin Compatibility:</label>
+            <select id="skin_compatibility">
+                {% for opt in options['skin_compatibility'] %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Color Palette:</label>
+            <select id="color_palette">
+                {% for opt in options['color_palette'] %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Trend Score:</label>
+            <input type="number" id="trend_score" step="0.1" value="5">
+
+            <label>Season:</label>
+            <select id="season">
+                {% for opt in options['season'] %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Fashion Use:</label>
+            <select id="fashion_use">
+                {% for opt in options['fashion_use'] %}
+                <option value="{{ opt }}">{{ opt }}</option>
+                {% endfor %}
+            </select>
+
+            <button id="get_suggestion">Get Suggestion</button>
+        </div>
+
+        <!-- Recommendation Section -->
+        <div id="recommendation" class="recommendation-section">
+            <div class="recommendation-content">
+                <div class="text">
+                    <h3>Recommended Dress:</h3>
+                    <p id="dress_name"></p>
+                </div>
+                <div class="image">
+                    <img id="dress_image" src="" alt="Dress Image">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById("get_suggestion").addEventListener("click", async () => {
+    const data = {
+        skin_tone: document.getElementById("skin_tone").value,
+        skin_type: document.getElementById("skin_type").value,
+        body_temperature_C: parseFloat(document.getElementById("body_temperature_C").value),
+        fabric_name: document.getElementById("fabric_name").value,
+        fabric_texture: document.getElementById("fabric_texture").value,
+        breathability_score: parseFloat(document.getElementById("breathability_score").value),
+        heat_retention_score: parseFloat(document.getElementById("heat_retention_score").value),
+        skin_compatibility: document.getElementById("skin_compatibility").value,
+        color_palette: document.getElementById("color_palette").value,
+        trend_score: parseFloat(document.getElementById("trend_score").value),
+        season: document.getElementById("season").value,
+        fashion_use: document.getElementById("fashion_use").value
+    };
+
+    const resp = await fetch("/predict", {
+        method: "POST",
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+    });
+
+    const result = await resp.json();
+    if(result.error){
+        alert(result.error);
+        return;
+    }
+
+    document.getElementById("dress_name").textContent = result.dress_name;
+    document.getElementById("dress_image").src = result.img_path || "";
+});
+</script>
+</body>
+</html>
